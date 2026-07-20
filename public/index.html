@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nambi Platform Dashboard</title>
+  <link rel="stylesheet" href="style.css?v=1.0.2">
+  <!-- Lucide Icons (CDN) -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+<div class="wrap">
+  <!-- Top bar -->
+  <div class="topbar no-print">
+    <a href="#" class="logo-text">Nambi Platform</a>
+    <span style="font-size:13px;color:var(--border);">|</span>
+    
+    <!-- Gemini key Indicator -->
+    <span class="chip" id="key-indicator">
+      <span class="indicator-dot"></span>
+      <span class="indicator-text">Gemini Key Loading...</span>
+    </span>
+
+    <div class="spacer"></div>
+    <button class="apple-btn-secondary" onclick="openSheet('settings')"><i data-lucide="settings" style="width:14px;height:14px;"></i> AI Settings</button>
+    <button class="apple-btn-secondary" onclick="openSheet('archive')"><i data-lucide="folder-open" style="width:14px;height:14px;"></i> Saved Reports</button>
+  </div>
+
+  <!-- Wizard Steps Navigation Tab Bar -->
+  <div class="step-nav no-print">
+    <div class="step-nav-item active" id="step-tab-1" onclick="switchStep(1)">
+      <span class="step-nav-number">1</span> Configure Scrapers
+    </div>
+    <div class="step-nav-item disabled" id="step-tab-2" onclick="switchStep(2)">
+      <span class="step-nav-number">2</span> Clean & Verify Table
+    </div>
+    <div class="step-nav-item disabled" id="step-tab-3" onclick="switchStep(3)">
+      <span class="step-nav-number">3</span> Analytical Comparison
+    </div>
+  </div>
+
+  <!-- Dummy tags for backwards compatibility with app.js selectors -->
+  <div id="tab-home" class="hidden"></div>
+  <div id="tab-reports" class="hidden"></div>
+  <div id="tab-settings" class="hidden"></div>
+  <div id="page-title" class="hidden"></div>
+  <div id="page-subtitle" class="hidden"></div>
+  <div id="menu-home" class="hidden"></div>
+  <div id="menu-reports" class="hidden"></div>
+  <div id="menu-settings" class="hidden"></div>
+  <div id="task-panel" class="hidden"></div>
+  <div id="dashboard-results" class="hidden"></div>
+  <div id="card-scrape-badge" class="hidden"></div>
+  <div id="card-scrape-sub" class="hidden"></div>
+  <div id="card-dataset-num" class="hidden"></div>
+  <div id="card-marketplace-num" class="hidden"></div>
+  <div id="card-reddit-sub" class="hidden"></div>
+  <div id="card-reddit-badge" class="hidden"></div>
+  <div id="card-trustpilot-badge" class="hidden"></div>
+  <div id="card-employer-badge" class="hidden"></div>
+  <div id="card-ai-badge" class="hidden"></div>
+
+  <!-- STEP 1 VIEW: CONFIGURE & COLLECT -->
+  <div class="step-content" id="step-1-content">
+    <div class="step-guide no-print">
+      <i data-lucide="info" style="width:18px;height:18px;color:var(--apple-blue);"></i>
+      <div>
+        <strong>Step 1 — Configure Data Sources:</strong> Configure separate inputs for marketplaces, service reviews, GMB, or Reddit keywords below. You can run all sources simultaneously.
+      </div>
+    </div>
+
+    <form id="unified-scrape-form" onsubmit="event.preventDefault(); startUnifiedScrape(event);">
+      <div class="setup-grid">
+        
+        <!-- Marketplace URLs Card -->
+        <div class="setup-card no-print">
+          <div class="card-title-row">
+            <i data-lucide="shopping-bag" class="plat-icon marketplaces"></i>
+            <h3>Marketplaces</h3>
+          </div>
+          <p class="input-hint">Scrape customer reviews from Amazon, Flipkart, and Myntra. Supports up to 5 URLs.</p>
+          
+          <div class="form-group" style="margin-bottom:12px;">
+            <label class="apple-label">Marketplace Search URL Mode:</label>
+            <div class="apple-radio-group">
+              <label class="apple-radio-label">
+                <input type="radio" name="marketplace-mode" value="product" checked onchange="toggleMarketplaceFields()">
+                <span>Product Page URL</span>
+              </label>
+              <label class="apple-radio-label">
+                <input type="radio" name="marketplace-mode" value="brand" onchange="toggleMarketplaceFields()">
+                <span>Brand Store URL</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group url-input-list" id="marketplace-url-inputs">
+            <label class="apple-label" id="marketplace-fields-label">Product URLs (Up to 5):</label>
+            <input type="text" class="apple-input" placeholder="e.g. Amazon, Flipkart, or Myntra product link..." style="margin-bottom:8px;">
+            <input type="text" class="apple-input" placeholder="Paste URL 2..." style="margin-bottom:8px;">
+            <input type="text" class="apple-input" placeholder="Paste URL 3..." style="margin-bottom:8px;">
+            <input type="text" class="apple-input" placeholder="Paste URL 4..." style="margin-bottom:8px;">
+            <input type="text" class="apple-input" placeholder="Paste URL 5..." style="margin-bottom:8px;">
+          </div>
+
+          <div class="sort-preference-card">
+            <label class="apple-label" style="font-size: 10px; margin-bottom: 8px; display: block;">Sort Preference</label>
+            <div class="sort-grid">
+              <div class="sort-box">
+                <span>Amazon</span>
+                <select id="sort-amazon" class="apple-select">
+                  <option value="" selected>No Sort Preference (Default)</option>
+                  <option value="recent">Most Recent</option>
+                  <option value="helpful">Most Helpful</option>
+                  <option value="top">Top Reviews</option>
+                </select>
+              </div>
+              <div class="sort-box">
+                <span>Flipkart</span>
+                <select id="sort-flipkart" class="apple-select">
+                  <option value="" selected>No Sort Preference (Default)</option>
+                  <option value="recent">Most Recent</option>
+                  <option value="helpful">Most Helpful</option>
+                  <option value="top">Top Reviews</option>
+                </select>
+              </div>
+              <div class="sort-box">
+                <span>Myntra</span>
+                <select id="sort-myntra" class="apple-select">
+                  <option value="" selected>No Sort Preference (Default)</option>
+                  <option value="recent">Most Recent</option>
+                  <option value="helpful">Most Helpful</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Employee & Service Reviews Card -->
+        <div class="setup-card no-print">
+          <div class="card-title-row">
+            <i data-lucide="briefcase" class="plat-icon business"></i>
+            <h3>Service & Employee Reviews</h3>
+          </div>
+          <p class="input-hint">Collect corporate and service feedback from Trustpilot, AmbitionBox, or Glassdoor.</p>
+          
+          <div class="form-group url-input-list" id="reviews-url-inputs">
+            <label class="apple-label">Target Review URLs (Up to 5):</label>
+            <input type="text" class="apple-input" placeholder="e.g. Trustpilot domain, AmbitionBox / Glassdoor link..." style="margin-bottom:8px;">
+            <input type="text" class="apple-input" placeholder="Paste URL 2..." style="margin-bottom:8px;">
+            <input type="text" class="apple-input" placeholder="Paste URL 3..." style="margin-bottom:8px;">
+            <input type="text" class="apple-input" placeholder="Paste URL 4..." style="margin-bottom:8px;">
+            <input type="text" class="apple-input" placeholder="Paste URL 5..." style="margin-bottom:8px;">
+          </div>
+
+          <div class="sort-preference-card">
+            <label class="apple-label" style="font-size: 10px; margin-bottom: 8px; display: block;">Sort Preference</label>
+            <div class="sort-grid">
+              <div class="sort-box" style="flex: 1;">
+                <span>Trustpilot</span>
+                <select id="sort-trustpilot" class="apple-select">
+                  <option value="" selected>No Sort Preference (Default)</option>
+                  <option value="recent">Most Recent</option>
+                  <option value="top">Top Reviews</option>
+                </select>
+              </div>
+              <div class="sort-box" style="flex: 1;">
+                <span>Workplace (AB/GD)</span>
+                <select id="sort-workplace" class="apple-select">
+                  <option value="" selected>No Sort Preference (Default)</option>
+                  <option value="recent">Most Recent</option>
+                  <option value="top">Top Reviews</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- GMB Card -->
+        <div class="setup-card no-print">
+          <div class="card-title-row">
+            <i data-lucide="map-pin" class="plat-icon gmb"></i>
+            <h3>Google My Business</h3>
+          </div>
+          <p class="input-hint">Analyze local foot-traffic feedback from Google Maps locations.</p>
+          
+          <div class="form-group">
+            <label class="apple-label" for="gmb-url-input">Google Maps Place URL:</label>
+            <input type="text" id="gmb-url-input" class="apple-input" placeholder="e.g. https://google.com/maps/place/...">
+          </div>
+
+          <div class="sort-preference-card" style="margin-top:14px;">
+            <label class="apple-label" style="font-size: 10px; margin-bottom: 8px; display: block;" for="sort-gmb">GMB Review Sort</label>
+            <select id="sort-gmb" class="apple-select" style="width: 100%;">
+              <option value="" selected>No Sort Preference (Default)</option>
+              <option value="recent">Most Recent</option>
+              <option value="top">Top Reviews</option>
+            </select>
+          </div>
+
+          <div class="est-time-card" id="est-time-box" style="margin-top:40px;">
+            <i data-lucide="clock" style="width:16px;height:16px;"></i>
+            <span id="est-time-display">Estimated Scrape Time: --</span>
+          </div>
+        </div>
+
+        <!-- Reddit Tracker Card -->
+        <div class="setup-card no-print">
+          <div class="card-title-row">
+            <i data-lucide="message-square" class="plat-icon reddit"></i>
+            <h3>Reddit Tracker</h3>
+          </div>
+          <p class="input-hint">Scan subreddits organically. Provide search terms and topic filters.</p>
+          
+          <div class="form-group">
+            <label class="apple-label">Brand Search Terms (Up to 5):</label>
+            <div id="reddit-brand-fields" class="reddit-fields-list">
+              <input type="text" class="apple-input small" placeholder="e.g. Beardo" style="margin-bottom:6px;">
+              <input type="text" class="apple-input small" placeholder="Paste brand term 2..." style="margin-bottom:6px;">
+              <input type="text" class="apple-input small" placeholder="Paste brand term 3..." style="margin-bottom:6px;">
+              <input type="text" class="apple-input small" placeholder="Paste brand term 4..." style="margin-bottom:6px;">
+              <input type="text" class="apple-input small" placeholder="Paste brand term 5..." style="margin-bottom:6px;">
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-top:10px;">
+            <label class="apple-label">Topic Filters (Up to 5):</label>
+            <div id="reddit-keyword-fields" class="reddit-fields-list">
+              <input type="text" class="apple-input small" placeholder="e.g. review" style="margin-bottom:6px;">
+              <input type="text" class="apple-input small" placeholder="Paste topic keyword 2..." style="margin-bottom:6px;">
+              <input type="text" class="apple-input small" placeholder="Paste topic keyword 3..." style="margin-bottom:6px;">
+              <input type="text" class="apple-input small" placeholder="Paste topic keyword 4..." style="margin-bottom:6px;">
+              <input type="text" class="apple-input small" placeholder="Paste topic keyword 5..." style="margin-bottom:6px;">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings and Start Action Panel -->
+      <div class="action-footer-card no-print" style="display: flex; justify-content: center; align-items: center; padding: 16px;">
+        <button type="submit" id="scrape-submit-btn" class="apple-btn-primary" style="padding: 12px 36px; font-size: 14px;">
+          <i data-lucide="play" style="width:18px;height:18px;"></i> <span>Start Scraping</span>
+        </button>
+      </div>
+    </form>
+
+    <!-- Console Terminal -->
+    <div class="setup-card" style="margin-top:16px; border:1px solid var(--border);">
+      <div class="terminal" id="terminal-logs-box">
+        <div class="terminal-header">
+          <span class="dot red"></span>
+          <span class="dot yellow"></span>
+          <span class="dot green"></span>
+          <span class="terminal-title">Scraper Status Console</span>
+          <div class="brand">Nambi</div>
+          <span class="indicator-dot" id="terminal-pulse" style="background:#ff5f56;width:8px;height:8px;border-radius:50%;"></span>
+        </div>
+        
+        <div class="terminal-body" id="console-logs">System ready. Enter URLs and click Start.</div>
+      </div>
+
+      <!-- Scraper active progress bar -->
+      <div class="progress-card hidden" id="live-progress-container" style="margin-top:16px;">
+        <div class="progress-header">
+          <span>Crawling active status: <span id="terminal-status" style="color:var(--apple-blue); font-weight:700;">Idle</span></span>
+          <span id="terminal-pct">0%</span>
+        </div>
+        <div class="progress-track">
+          <div id="terminal-bar" class="progress-fill"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2 VIEW: CLEAN & VERIFY DATASET -->
+  <div class="step-content hidden" id="step-2-content">
+    <div class="step-guide no-print">
+      <i data-lucide="check-square" style="width:18px;height:18px;color:var(--apple-blue);"></i>
+      <div>
+        <strong>Step 2 Verification:</strong> Review and clean up the scraped reviews dataset before running AI intelligence analysis.
+      </div>
+    </div>
+
+    <!-- Top Summary Metrics Panel -->
+    <div class="metrics-summary-row">
+      <div class="summary-card">
+        <div class="summary-card-val" id="step2-total-reviews">0</div>
+        <div class="summary-card-lbl">Total Reviews Scraped</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-card-val" id="step2-duration">--</div>
+        <div class="summary-card-lbl">Crawl Duration</div>
+      </div>
+      <div class="summary-card large">
+        <div class="summary-card-val-grid">
+          <div class="sub-val"><span>Amazon:</span> <strong id="val-sm-amz">--</strong></div>
+          <div class="sub-val"><span>Flipkart:</span> <strong id="val-sm-fk">--</strong></div>
+          <div class="sub-val"><span>Myntra:</span> <strong id="val-sm-myn">--</strong></div>
+          <div class="sub-val"><span>Trustpilot:</span> <strong id="val-sm-tp">--</strong></div>
+          <div class="sub-val"><span>Workplace:</span> <strong id="val-sm-emp">--</strong></div>
+          <div class="sub-val"><span>GMB:</span> <strong id="val-sm-gmb">--</strong></div>
+        </div>
+        <div class="summary-card-lbl">Platform-Wise Average Star Ratings</div>
+      </div>
+    </div>
+
+    <!-- Centered Generate AI Analytics Trigger Panel -->
+    <div class="generate-report-container no-print">
+      <button onclick="startAiAnalysis()" id="analyze-btn" class="apple-btn-large-primary">
+        <i data-lucide="sparkles" style="width:18px;height:18px;"></i> Generate AI Brand Insights Report
+      </button>
+      <p class="generate-hint">Translates collected ratings and raw review reviews into a unified intelligence report using Google Gemini API.</p>
+    </div>
+
+    <!-- Filters Toolbar (Apple-style Control Bar) -->
+    <div class="filters-toolbar no-print">
+      <div class="filter-controls-group">
+        <!-- Date range -->
+        <div class="filter-item">
+          <span>Date From:</span>
+          <input type="date" id="filter-start-date" class="apple-input date-input" onchange="renderReviewsTable()">
+        </div>
+        <div class="filter-item">
+          <span>To:</span>
+          <input type="date" id="filter-end-date" class="apple-input date-input" onchange="renderReviewsTable()">
+        </div>
+        <!-- Rating select -->
+        <div class="filter-item">
+          <span>Rating:</span>
+          <select id="filter-rating-select" class="apple-select" onchange="renderReviewsTable()">
+            <option value="all">All Stars</option>
+            <option value="5">5 Stars</option>
+            <option value="4">4 Stars</option>
+            <option value="3">3 Stars</option>
+            <option value="2">2 Stars</option>
+            <option value="1">1 Star</option>
+          </select>
+        </div>
+        <!-- Rating sort -->
+        <div class="filter-item">
+          <span>Sort By:</span>
+          <select id="filter-rating-sort" class="apple-select" onchange="renderReviewsTable()">
+            <option value="new">Most Recent</option>
+            <option value="old">Oldest</option>
+            <option value="high">Rating: High to Low</option>
+            <option value="low">Rating: Low to High</option>
+          </select>
+        </div>
+        <!-- Search filter -->
+        <div class="filter-item" style="flex-grow: 1;">
+          <input type="text" id="filter-search-text" class="apple-input search-input" placeholder="Search keywords in text, author..." oninput="renderReviewsTable()">
+        </div>
+      </div>
+
+      <div class="toolbar-actions">
+        <button onclick="downloadCsv()" class="apple-btn-secondary"><i data-lucide="download" style="width:14px;height:14px;"></i> Export CSV</button>
+        <button onclick="printTable()" class="apple-btn-secondary"><i data-lucide="printer" style="width:14px;height:14px;"></i> Print PDF</button>
+      </div>
+    </div>
+
+    <!-- Segmented platform quick filter selector -->
+    <div class="platform-segmented-picker no-print">
+      <button class="picker-tab active" data-platform="all" onclick="setPlatformSegment(this)">All Sources</button>
+      <button class="picker-tab" data-platform="marketplace" onclick="setPlatformSegment(this)">Marketplaces</button>
+      <button class="picker-tab" data-platform="gmb" onclick="setPlatformSegment(this)">Google Maps (GMB)</button>
+      <button class="picker-tab" data-platform="trustpilot" onclick="setPlatformSegment(this)">Trustpilot</button>
+      <button class="picker-tab" data-platform="employer" onclick="setPlatformSegment(this)">Workplace (AB/GD)</button>
+      <button class="picker-tab" data-platform="reddit" onclick="setPlatformSegment(this)">Reddit Discussion</button>
+    </div>
+
+    <!-- Consolidated Table Wrapper -->
+    <div id="print-table-container">
+      <div id="table-all-wrapper" class="table-wrapper">
+        <table class="table">
+          <thead>
+            <tr>
+              <th style="width:50px; text-align: center;">Sr.</th>
+              <th style="width:130px;">Platform</th>
+              <th style="width:110px;">Rating</th>
+              <th style="width:140px;">Author</th>
+              <th style="width:105px;">Date</th>
+              <th>Review Title & Body Content</th>
+              <th style="width:110px;">Sentiment</th>
+              <th class="no-print" style="width:50px;"></th>
+            </tr>
+          </thead>
+          <tbody id="reviews-table-body">
+            <!-- Reviews populate dynamically -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3 VIEW: BRAND INTELLIGENCE REPORT -->
+  <div class="step-content hidden" id="step-3-content">
+
+    <!-- Report Action Bar -->
+    <div class="report-action-bar no-print">
+      <div>
+        <h1 class="report-main-title" id="report-title-lbl">Nambi Platform Report</h1>
+        <p class="report-main-sub">Powered by Google Gemini · <span id="report-date-lbl">—</span></p>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-shrink:0;">
+        <button onclick="saveActiveReport()" class="apple-btn-secondary"><i data-lucide="bookmark" style="width:14px;height:14px;"></i> Save Report</button>
+        <button onclick="printDashboard()" class="apple-btn-primary"><i data-lucide="download" style="width:14px;height:14px;"></i> Download PDF</button>
+      </div>
+    </div>
+
+    <!-- 3-Step Stage Progress (contextual breadcrumb) -->
+    <div class="stage-progress-bar no-print">
+      <div class="stage-step done" onclick="switchStep(1)">
+        <div class="stage-icon"><i data-lucide="settings" style="width:14px;height:14px;"></i></div>
+        <div class="stage-info">
+          <span class="stage-label">Stage 1</span>
+          <span class="stage-name">Configure & Collect</span>
+        </div>
+      </div>
+      <div class="stage-connector done"></div>
+      <div class="stage-step done" onclick="switchStep(2)">
+        <div class="stage-icon"><i data-lucide="table" style="width:14px;height:14px;"></i></div>
+        <div class="stage-info">
+          <span class="stage-label">Stage 2</span>
+          <span class="stage-name">Clean & Verify</span>
+        </div>
+      </div>
+      <div class="stage-connector done"></div>
+      <div class="stage-step active">
+        <div class="stage-icon"><i data-lucide="bar-chart-2" style="width:14px;height:14px;"></i></div>
+        <div class="stage-info">
+          <span class="stage-label">Stage 3</span>
+          <span class="stage-name">Intelligence Report</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="print-dashboard-container">\n
+      <h1 class="logo-text print-only" style="display:none;text-align:center;margin-bottom:20px;">Nambi Platform Reputation Report</h1>
+
+      <!-- OVERVIEW SECTION -->
+      <h2 class="dashboard-section-title" style="margin-top:20px; border-bottom:1px solid var(--border); padding-bottom:8px;">OVERVIEW</h2>
+      <div class="dashboard-grid" style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 24px;">
+        <div class="kpi-card" id="card-ov-sentiment" onclick="filterBy('all', 'sentiment')" style="padding: 16px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer;">
+          <div class="kpi-title" style="font-size: 12px; color: var(--text-secondary); text-transform: uppercase;">Brand Sentiment Score</div>
+          <div class="kpi-value" id="val-ov-sentiment" style="font-size: 32px; font-weight: bold; margin-top: 8px;">--</div>
+          <div class="kpi-sub" id="sub-ov-sentiment" style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">--</div>
+        </div>
+        <div class="kpi-card" id="card-ov-rating" onclick="filterBy('all', 'rating')" style="padding: 16px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer;">
+          <div class="kpi-title" style="font-size: 12px; color: var(--text-secondary); text-transform: uppercase;">Overall Average Rating</div>
+          <div class="kpi-value" id="val-ov-rating" style="font-size: 32px; font-weight: bold; margin-top: 8px;">--</div>
+          <div class="kpi-sub" id="sub-ov-rating" style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">--</div>
+        </div>
+        <div class="kpi-card" id="card-ov-volume" onclick="filterBy('all', 'all')" style="padding: 16px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer;">
+          <div class="kpi-title" style="font-size: 12px; color: var(--text-secondary); text-transform: uppercase;">Total Reviews Collected</div>
+          <div class="kpi-value" id="val-ov-volume" style="font-size: 32px; font-weight: bold; margin-top: 8px;">--</div>
+          <div class="kpi-sub" style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">Reviews Analysed</div>
+        </div>
+      </div>
+      <div class="dashboard-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px;">
+        <div class="chart-container" style="padding: 16px; border: 1px solid var(--border); border-radius: 8px;">
+          <h3 style="margin-top: 0; font-size: 14px; margin-bottom: 16px;">Review Volume Trend</h3>
+          <canvas id="chart-ov-volume"></canvas>
+        </div>
+        <div class="chart-container" style="padding: 16px; border: 1px solid var(--border); border-radius: 8px;">
+          <h3 style="margin-top: 0; font-size: 14px; margin-bottom: 16px;">Sentiment Trend</h3>
+          <canvas id="chart-ov-sentiment-trend"></canvas>
+        </div>
+      </div>
+      <div class="dashboard-grid" style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 24px;">
+        <div class="chart-container" style="padding: 16px; border: 1px solid var(--border); border-radius: 8px;">
+          <h3 style="margin-top: 0; font-size: 14px; margin-bottom: 16px;">Sentiment Mix</h3>
+          <canvas id="chart-ov-sentiment-mix"></canvas>
+        </div>
+        <div class="chart-container" style="padding: 16px; border: 1px solid var(--border); border-radius: 8px;">
+          <h3 style="margin-top: 0; font-size: 14px; margin-bottom: 16px;">Share of Voice by Platform</h3>
+          <canvas id="chart-ov-sov"></canvas>
+        </div>
+        <div class="chart-container" style="padding: 16px; border: 1px solid var(--border); border-radius: 8px;">
+          <h3 style="margin-top: 0; font-size: 14px; margin-bottom: 16px;">Sentiment Score by Platform</h3>
+          <canvas id="chart-ov-plat-sentiment"></canvas>
+        </div>
+      </div>
+      <div class="dashboard-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px;">
+        <div class="chart-container" style="padding: 16px; border: 1px solid var(--border); border-radius: 8px;">
+          <h3 style="margin-top: 0; font-size: 14px; margin-bottom: 16px; color:var(--green);">Positive Themes</h3>
+          <div id="ov-themes-pos" class="theme-list" style="display: flex; flex-direction: column; gap: 8px;"></div>
+        </div>
+        <div class="chart-container" style="padding: 16px; border: 1px solid var(--border); border-radius: 8px;">
+          <h3 style="margin-top: 0; font-size: 14px; margin-bottom: 16px; color:var(--red);">Negative Themes</h3>
+          <div id="ov-themes-neg" class="theme-list" style="display: flex; flex-direction: column; gap: 8px;"></div>
+        </div>
+      </div>
+
+      <!-- MARKETPLACE SECTION -->
+      <h2 class="dashboard-section-title" style="margin-top:40px; border-bottom:1px solid var(--border); padding-bottom:8px;">MARKETPLACE</h2>
+      <div class="dashboard-grid" style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 16px; margin-bottom: 24px;">
+        <div class="kpi-card" onclick="filterBy('marketplace', 'all')" style="padding: 16px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer;">
+          <div class="kpi-title" style="font-size: 12px; color: var(--text-secondary); text-transform: uppercase;">Sentiment Score</div>
+          <div class="kpi-value" id="val-mp-sentiment" style="font-size: 24px; font-weight: bold; margin-top: 8px;">--</div>
+        </div>
+        <div class="kpi-card" onclick="filterBy('marketplace', 'all')" style="padding: 16px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer;">
+          <div class="kpi-title" style="font-size: 12px; color: var(--text-secondary); text-transform: uppercase;">Average Rating</div>
+          <div class="kpi-value" id="val-mp-rating" style="font-size: 24px; font-weight: bold; margin-top: 8px;">--</div>
+        </div>
+        <div class="kpi-card" onclick="filterBy('marketplace', 'positive')" style="padding: 16px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer;">
+          <div class="kpi-title" style="font-size: 12px; color: var(--text-secondary); text-transform: uppercase;">Positive Share</div>
+          <div class="kpi-value" id="val-mp-pos" style="font-size: 24px; font-weight: bold; margin-top: 8px; color:var(--green);">--</div>
+        </div>
+        <div class="kpi-card" onclick="filterBy('marketplace', 'negative')" style="padding: 16px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer;">
+          <div class="kpi-title" style="font-size: 12px; color: var(--text-secondary); text-transform: uppercase;">Negative Share</div>
+          <div class="kpi-value" id="val-mp-neg" style="font-size: 24px; font-weight: bold; margin-top: 8px; color:var(--red);">--</div>
+        </div>
+      </div>
+      <div class="dashboard-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px;">
+        <div class="chart-container" style="padding: 16px; border: 1px solid var(--border); border-radius: 8px;">
+          <h3 style="margin-top: 0; font-size: 14px; margin-bottom: 16px;">Sentiment Trend</h3>
+          <canvas id="chart-mp-trend"></canvas>
+        </div>
+        <div class="chart-container" style="padding: 16px; border: 1px solid var(--border); border-radius: 8px;">
+          <h3 style="margin-top: 0; font-size: 14px; margin-bottom: 16px;">Sentiment Mix</h3>
+          <canvas id="chart-mp-mix"></canvas>
+        </div>
+      </div>
+      <div class="dashboard-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px;">
+        <div class="chart-container" style="padding: 16px; border: 1px solid var(--border); border-radius: 8px;">
+          <h3 style="margin-top: 0; font-size: 14px; margin-bottom: 16px;">Rating Distribution</h3>
+          <canvas id="chart-mp-dist"></canvas>
+        </div>
+        <div class="chart-container" style="padding: 16px; border: 1px solid var(--border); border-radius: 8px;">
+          <h3 style="margin-top: 0; font-size: 14px; margin-bottom: 16px;">Platform Comparison</h3>
+          <canvas id="chart-mp-scatter"></canvas>
+        </div>
+      </div>
+      <div class="dashboard-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px;">
+        <div class="chart-container" style="padding: 16px; border: 1px solid var(--border); border-radius: 8px;">
+          <h3 style="margin-top: 0; font-size: 14px; margin-bottom: 16px; color:var(--red);">Complaint Categories</h3>
+          <canvas id="chart-mp-complaints"></canvas>
+        </div>
+        <div class="chart-container" style="padding: 16px; border: 1px solid var(--border); border-radius: 8px;">
+          <h3 style="margin-top: 0; font-size: 14px; margin-bottom: 16px; color:var(--green);">Positive Themes</h3>
+          <div id="mp-themes-pos" class="theme-list" style="display: flex; flex-direction: column; gap: 8px;"></div>
+        </div>
+      </div>
+
+      <!-- REVIEW PLATFORMS SECTION -->
+      <h2 class="dashboard-section-title" style="margin-top:40px; border-bottom:1px solid var(--border); padding-bottom:8px;">REVIEW PLATFORMS</h2>
+      <div class="dashboard-grid" style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 16px; margin-bottom: 24px;">
+        <div class="kpi-card" onclick="filterBy('employer', 'all')" style="padding: 16px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer;">
+          <div class="kpi-title" style="font-size: 12px; color: var(--text-secondary); text-transform: uppercase;">Sentiment Score</div>
+          <div class="kpi-value" id="val-rp-sentiment" style="font-size: 24px; font-weight: bold; margin-top: 8px;">--</div>
+        </div>
+        <div class="kpi-card" onclick="filterBy('employer', 'all')" style="padding: 16px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer;">
+          <div class="kpi-title" style="font-size: 12px; color: var(--text-secondary); text-transform: uppercase;">Average Rating</div>
+          <div class="kpi-value" id="val-rp-rating" style="font-size: 24px; font-weight: bold; margin-top: 8px;">--</div>
+        </div>
+        <div class="kpi-card" onclick="filterBy('employer', 'positive')" style="padding: 16px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer;">
+          <div class="kpi-title" style="font-size: 12px; color: var(--text-secondary); text-transform: uppercase;">Positive Share</div>
+          <div class="kpi-value" id="val-rp-pos" style="font-size: 24px; font-weight: bold; margin-top: 8px; color:var(--green);">--</div>
+        </div>
+        <div class="kpi-card" onclick="filterBy('employer', 'negative')" style="padding: 16px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer;">
+          <div class="kpi-title" style="font-size: 12px; color: var(--text-secondary); text-transform: uppercase;">Negative Share</div>
+          <div class="kpi-value" id="val-rp-neg" style="font-size: 24px; font-weight: bold; margin-top: 8px; color:var(--red);">--</div>
+        </div>
+      </div>
+      <div class="dashboard-grid" style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 24px;">
+        <div class="chart-container" style="padding: 16px; border: 1px solid var(--border); border-radius: 8px;">
+          <h3 style="margin-top: 0; font-size: 14px; margin-bottom: 16px;">Sentiment Trend</h3>
+          <canvas id="chart-rp-trend"></canvas>
+        </div>
+        <div class="chart-container" style="padding: 16px; border: 1px solid var(--border); border-radius: 8px;">
+          <h3 style="margin-top: 0; font-size: 14px; margin-bottom: 16px;">Sentiment Mix</h3>
+          <canvas id="chart-rp-mix"></canvas>
+        </div>
+        <div class="chart-container" style="padding: 16px; border: 1px solid var(--border); border-radius: 8px;">
+          <h3 style="margin-top: 0; font-size: 14px; margin-bottom: 16px;">Rating Distribution</h3>
+          <canvas id="chart-rp-dist"></canvas>
+        </div>
+      </div>
+      <div class="chart-container" style="padding: 16px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 24px;">
+        <h3 style="margin-top: 0; font-size: 14px; margin-bottom: 16px;">Theme Analysis</h3>
+        <canvas id="chart-rp-themes"></canvas>
+      </div>
+
+      <!-- GOOGLE BUSINESS PROFILE SECTION -->
+      <h2 class="dashboard-section-title" style="margin-top:40px; border-bottom:1px solid var(--border); padding-bottom:8px;">GOOGLE BUSINESS PROFILE</h2>
+      <div class="dashboard-grid" style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 16px; margin-bottom: 24px;">
+        <div class="kpi-card" onclick="filterBy('gmb', 'all')" style="padding: 16px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer;">
+          <div class="kpi-title" style="font-size: 12px; color: var(--text-secondary); text-transform: uppercase;">Sentiment Score</div>
+          <div class="kpi-value" id="val-gmb-sentiment" style="font-size: 24px; font-weight: bold; margin-top: 8px;">--</div>
+        </div>
+        <div class="kpi-card" onclick="filterBy('gmb', 'all')" style="padding: 16px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer;">
+          <div class="kpi-title" style="font-size: 12px; color: var(--text-secondary); text-transform: uppercase;">Average Rating</div>
+          <div class="kpi-value" id="val-gmb-rating" style="font-size: 24px; font-weight: bold; margin-top: 8px;">--</div>
+        </div>
+        <div class="kpi-card" onclick="filterBy('gmb', 'all')" style="padding: 16px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer;">
+          <div class="kpi-title" style="font-size: 12px; color: var(--text-secondary); text-transform: uppercase;">Owner Response Rate</div>
+          <div class="kpi-value" id="val-gmb-response" style="font-size: 24px; font-weight: bold; margin-top: 8px;">--</div>
+        </div>
+        <div class="kpi-card" onclick="filterBy('gmb', 'all')" style="padding: 16px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer;">
+          <div class="kpi-title" style="font-size: 12px; color: var(--text-secondary); text-transform: uppercase;">Locations in View</div>
+          <div class="kpi-value" id="val-gmb-locs" style="font-size: 24px; font-weight: bold; margin-top: 8px;">--</div>
+        </div>
+      </div>
+      <div class="dashboard-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px;">
+        <div class="chart-container" style="padding: 16px; border: 1px solid var(--border); border-radius: 8px;">
+          <h3 style="margin-top: 0; font-size: 14px; margin-bottom: 16px;">Sentiment Trend</h3>
+          <canvas id="chart-gmb-trend"></canvas>
+        </div>
+        <div class="chart-container" style="padding: 16px; border: 1px solid var(--border); border-radius: 8px;">
+          <h3 style="margin-top: 0; font-size: 14px; margin-bottom: 16px;">Review Volume by Location</h3>
+          <canvas id="chart-gmb-vol"></canvas>
+        </div>
+      </div>
+      <div class="dashboard-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px;">
+        <div class="chart-container" style="padding: 16px; border: 1px solid var(--border); border-radius: 8px;">
+          <h3 style="margin-top: 0; font-size: 14px; margin-bottom: 16px;">Rating by Location</h3>
+          <canvas id="chart-gmb-rat"></canvas>
+        </div>
+        <div class="chart-container" style="padding: 16px; border: 1px solid var(--border); border-radius: 8px;">
+          <h3 style="margin-top: 0; font-size: 14px; margin-bottom: 16px;">Local Complaint Themes</h3>
+          <div id="gmb-heat-map"></div>
+        </div>
+      </div>
+
+      <!-- REDDIT SECTION -->
+      <h2 class="dashboard-section-title" style="margin-top:40px; border-bottom:1px solid var(--border); padding-bottom:8px;">REDDIT</h2>
+      <div class="dashboard-grid" style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 16px; margin-bottom: 24px;">
+        <div class="kpi-card" onclick="filterBy('reddit', 'all')" style="padding: 16px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer;">
+          <div class="kpi-title" style="font-size: 12px; color: var(--text-secondary); text-transform: uppercase;">Sentiment Score</div>
+          <div class="kpi-value" id="val-red-sentiment" style="font-size: 24px; font-weight: bold; margin-top: 8px;">--</div>
+        </div>
+        <div class="kpi-card" onclick="filterBy('reddit', 'all')" style="padding: 16px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer;">
+          <div class="kpi-title" style="font-size: 12px; color: var(--text-secondary); text-transform: uppercase;">Total Engagement</div>
+          <div class="kpi-value" id="val-red-eng" style="font-size: 24px; font-weight: bold; margin-top: 8px;">--</div>
+        </div>
+        <div class="kpi-card" onclick="filterBy('reddit', 'branded')" style="padding: 16px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer;">
+          <div class="kpi-title" style="font-size: 12px; color: var(--text-secondary); text-transform: uppercase;">Branded Mentions</div>
+          <div class="kpi-value" id="val-red-brand" style="font-size: 24px; font-weight: bold; margin-top: 8px;">--</div>
+        </div>
+        <div class="kpi-card" onclick="filterBy('reddit', 'unbranded')" style="padding: 16px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer;">
+          <div class="kpi-title" style="font-size: 12px; color: var(--text-secondary); text-transform: uppercase;">Unbranded Mentions</div>
+          <div class="kpi-value" id="val-red-unbrand" style="font-size: 24px; font-weight: bold; margin-top: 8px;">--</div>
+        </div>
+      </div>
+      <div class="dashboard-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px;">
+        <div class="chart-container" style="padding: 16px; border: 1px solid var(--border); border-radius: 8px;">
+          <h3 style="margin-top: 0; font-size: 14px; margin-bottom: 16px;">Sentiment Mix</h3>
+          <canvas id="chart-red-mix"></canvas>
+        </div>
+        <div class="chart-container" style="padding: 16px; border: 1px solid var(--border); border-radius: 8px;">
+          <h3 style="margin-top: 0; font-size: 14px; margin-bottom: 16px;">Branded vs Unbranded</h3>
+          <canvas id="chart-red-bu"></canvas>
+        </div>
+      </div>
+      <div class="dashboard-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px;">
+        <div class="chart-container" style="padding: 16px; border: 1px solid var(--border); border-radius: 8px;">
+          <h3 style="margin-top: 0; font-size: 14px; margin-bottom: 16px;">Mentions by Subreddit</h3>
+          <canvas id="chart-red-sub"></canvas>
+        </div>
+        <div class="chart-container" style="padding: 16px; border: 1px solid var(--border); border-radius: 8px;">
+          <h3 style="margin-top: 0; font-size: 14px; margin-bottom: 16px;">Trending Topics</h3>
+          <canvas id="chart-red-bubble"></canvas>
+        </div>
+      </div>
+\n</div>
+
+    </div>
+
+
+</div>
+</div>
+
+<!-- Drawer sheets overlays -->
+<div class="overlay" id="overlay" onclick="closeSheet()"></div>
+
+<!-- SHEET 1: AI Settings (drawer style retained for settings convenience) -->
+<div class="sheet" id="sheet-settings">
+  <div class="sheet-head">
+    <h2>AI Key Settings</h2>
+    <button class="sheet-close" onclick="closeSheet()" aria-label="Close">&times;</button>
+  </div>
+  <p class="sheet-sub">Provide your Google Gemini credentials.</p>
+
+  <div class="form-group">
+    <label for="gemini-key-input">Gemini API Key:</label>
+    <input type="password" id="gemini-key-input" placeholder="AIzaSy...">
+    <p style="font-size:11px;color:var(--text-muted);margin-top:4px;">Direct client-side endpoint requests. Saved securely in local storage.</p>
+  </div>
+
+  <button onclick="saveGeminiSettings()" class="btn btn-primary" style="width:100%;height:38px;">
+    <i data-lucide="save" style="width:16px;height:16px;"></i> Save key settings
+  </button>
+
+  <h3 style="margin-top:24px;font-size:14px;border-bottom:1px solid var(--border);padding-bottom:6px;">Get a free API Key:</h3>
+  <div style="font-size:12.5px;color:var(--text-secondary);line-height:1.5;">
+    <ol style="padding-left:18px;">
+      <li>Go to Google AI Studio at <code>ai.google.dev</code>.</li>
+      <li>Log in with a Google account.</li>
+      <li>Click "Get API Key" and generate a credentials key.</li>
+      <li>Copy the key value and paste it into the field above.</li>
+    </ol>
+  </div>
+</div>
+
+<!-- SHEET 2: Saved Reports History -->
+<div class="sheet" id="sheet-archive">
+  <div class="sheet-head">
+    <h2>Saved Report Archive</h2>
+    <button class="sheet-close" onclick="closeSheet()" aria-label="Close">&times;</button>
+  </div>
+  <p class="sheet-sub">Bookmarked historical brand comparison reports.</p>
+
+  <div id="reports-empty-state" style="text-align:center;padding:40px 20px;color:var(--text-muted);">
+    <i data-lucide="folder" style="width:40px;height:40px;margin-bottom:10px;"></i>
+    <p>No saved reports found. Run a comparison analysis, click "Save Report", and it will populate here.</p>
+  </div>
+
+  <div class="reports-grid hidden" id="reports-grid-view">
+    <!-- Saved report list items -->
+  </div>
+
+  <div class="hidden" id="saved-report-details" style="border-top:1px solid var(--border);margin-top:20px;padding-top:20px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h3 id="saved-report-title" style="margin:0;color:var(--teal);">Report View</h3>
+      <div style="display:flex;gap:6px;">
+        <button onclick="downloadActiveSavedReport()" class="btn btn-small"><i data-lucide="download" style="width:12px;height:12px;"></i> Export</button>
+        <button onclick="backToReportsList()" class="btn btn-small btn-secondary">Close details</button>
+      </div>
+    </div>
+    <div id="saved-report-content" class="review-body" style="font-size:13px;line-height:1.5;background:var(--surface-muted);padding:12px;border-radius:8px;"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="app.js?v=1.0.2"></script>
+</body>
+</html>

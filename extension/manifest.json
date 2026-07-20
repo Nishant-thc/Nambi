@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "Antigravity Scraper Extension",
+  "version": "1.0",
+  "description": "Native scraping integration for zero-detection.",
+  "permissions": [
+    "tabs",
+    "scripting",
+    "cookies"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  }
+}

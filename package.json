@@ -1,0 +1,23 @@
+{
+  "name": "multi-platform-reviews-scraper",
+  "version": "1.0.0",
+  "description": "Multi-platform review scraper dashboard for Amazon, Flipkart, Glassdoor, AmbitionBox, and Trustpilot",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test.js"
+  },
+  "dependencies": {
+    "axios": "^1.7.9",
+    "cheerio": "^1.0.0",
+    "cors": "^2.8.5",
+    "dotenv": "^17.4.2",
+    "express": "^4.21.2",
+    "got-scraping": "^4.2.1",
+    "puppeteer-core": "^25.3.0",
+    "puppeteer-extra": "^3.3.6",
+    "puppeteer-extra-plugin-stealth": "^2.11.2",
+    "ws": "^8.21.0"
+  }
+}

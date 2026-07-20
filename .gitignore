@@ -1,0 +1,7 @@
+node_modules/
+.env
+scraper_chrome_profile/
+*.log
+/*.html
+*.tmp
+.DS_Store
